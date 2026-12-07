@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coin Hunter</title>
+<style>
+body {
+    margin: 0;
+    background: #15152b;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+h1 { color: gold; }
+canvas {
+    background: #252545;
+    border: 3px solid gold;
+    max-width: 95%;
+    touch-action: none;
+}
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    font-size: 18px;
+    border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>🪙 Coin Hunter</h1>
+<p>Coins collect karo aur enemies se bacho!</p>
+<canvas id="game" width="800" height="500"></canvas>
+<p id="score">Score: 0</p>
+<button onclick="move('up')">⬆️</button><br>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('down')">⬇️</button>
+<button onclick="move('right')">➡️</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:100, y:100, size:25};
+let coin = {x:400, y:250, size:15};
+let score = 0;
+let enemies = [{x:650, y:350, size:25}];
+let direction = "";
+
+function move(dir) {
+    direction = dir;
+}
+
+document.addEventListener("keydown", e => {
+    if(e.key === "ArrowUp" || e.key === "w") move("up");
+    if(e.key === "ArrowDown" || e.key === "s") move("down");
+    if(e.key === "ArrowLeft" || e.key === "a") move("left");
+    if(e.key === "ArrowRight" || e.key === "d") move("right");
+});
+
+function gameLoop() {
+    ctx.clearRect(0,0,800,500);
+
+    if(direction === "up") player.y -= 4;
+    if(direction === "down") player.y += 4;
+    if(direction === "left") player.x -= 4;
+    if(direction === "right") player.x += 4;
+
+    player.x = Math.max(0, Math.min(775, player.x));
+    player.y = Math.max(0, Math.min(475, player.y));
+
+    ctx.fillStyle = "deepskyblue";
+    ctx.fillRect(player.x,player.y,player.size,player.size);
+
+    ctx.fillStyle = "gold";
+    ctx.beginPath();
+    ctx.arc(coin.x,coin.y,coin.size,0,Math.PI*2);
+    ctx.fill();
+
+    if(Math.hypot(player.x+12-coin.x,player.y+12-coin.y)<30) {
+        score++;
+        document.getElementById("score").innerText="Score: "+score;
+        coin.x = 30 + Math.random()*740;
+        coin.y = 30 + Math.random()*440;
+    }
+
+    enemies.forEach(enemy => {
+        let dx = player.x-enemy.x;
+        let dy = player.y-enemy.y;
+        let distance = Math.hypot(dx,dy);
+        if(distance > 0) {
+            enemy.x += dx/distance*1.5;
+            enemy.y += dy/distance*1.5;
+        }
+
+        ctx.fillStyle = "red";
+        ctx.fillRect(enemy.x,enemy.y,enemy.size,enemy.size);
+    });
+
+    requestAnimationFrame(gameLoop);
+}
+gameLoop();
+</script>
+</body>
+</html>
